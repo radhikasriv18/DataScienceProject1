@@ -1,0 +1,44 @@
+name,description,query,id,parentId,isFolder
+queries recipe,,,0,,true
+Top 10 highest-rated recipes,,"MATCH (r:Recipe)
+RETURN r.title, r.rating
+ORDER BY r.rating DESC
+LIMIT 10;
+",1,0,false
+Recipe count,,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag)
+RETURN t.tagName, count(r) AS recipe_count
+ORDER BY recipe_count DESC
+LIMIT 10;
+
+",2,0,false
+Recipes with chocolate Tag,,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag {tagName:""chocolate""})
+RETURN r.title, r.rating
+ORDER BY r.rating DESC
+LIMIT 10;",3,0,false
+Tags most used,,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag)
+RETURN t.tagName, count(r) AS recipe_count
+ORDER BY recipe_count DESC
+LIMIT 10;",4,0,false
+all tags for one recipe,,"MATCH (r:Recipe {title:""Marinated Chicken""})-[:Has_Tag]->(t:Tag)
+RETURN t.tagName;",5,0,false
+Total recipes,,MATCH (r:Recipe) RETURN count(r) AS total_recipes;,6,0,false
+find recipes with two specific tags,,"MATCH (r:Recipe)-[:Has_Tag]->(t1:Tag {tagName:""chicken""}),
+      (r)-[:Has_Tag]->(t2:Tag {tagName:""dinner""})
+RETURN r.title, r.rating
+ORDER BY r.rating DESC
+LIMIT 10;",7,0,false
+most common tag combination,,"MATCH (r:Recipe)-[:Has_Tag]->(t1:Tag),
+      (r)-[:Has_Tag]->(t2:Tag)
+WHERE t1 <> t2
+RETURN t1.tagName, t2.tagName, count(*) AS times_together
+ORDER BY times_together DESC
+LIMIT 10;",8,0,false
+all recipes that share tags with a given recipe,,"MATCH (target:Recipe {title:""The Best Blts""})-[:Has_Tag]->(t:Tag)<-[:Has_Tag]-(r:Recipe)
+WHERE r <> target
+RETURN r.title, count(t) AS shared_tags
+ORDER BY shared_tags DESC
+LIMIT 10;",9,0,false
+Count how many recipes each tag is used in (global popularity),,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag)
+RETURN t.tagName, count(r) AS recipe_count
+ORDER BY recipe_count DESC
+LIMIT 20;",10,0,false

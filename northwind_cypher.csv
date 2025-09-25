@@ -1,0 +1,56 @@
+name,description,query,id,parentId,isFolder
+queries,,,0,,true
+top 5 most frequently ordered products,,"MATCH (o:Order)-[:CONTAINS]->(p:Product)
+RETURN p.productName AS Product, COUNT(o) AS OrderCount
+ORDER BY OrderCount DESC
+LIMIT 5;",1,0,false
+Highest Revenue Order,,"MATCH (o:Order)-[r:CONTAINS]->(p:Product)
+WITH o, SUM(r.quantity * r.unitPrice * (1 - r.discount)) AS OrderRevenue
+RETURN o.id AS OrderID, OrderRevenue
+ORDER BY OrderRevenue DESC
+LIMIT 1;
+",2,0,false
+Products that appear together in the same order,,"MATCH (o:Order)-[:CONTAINS]->(p1:Product),
+      (o)-[:CONTAINS]->(p2:Product)
+WHERE p1 <> p2
+RETURN DISTINCT p1.productName AS Product1, p2.productName AS Product2, o.id AS OrderID
+LIMIT 10;
+",3,0,false
+Find orders with more than 3 products,,"MATCH (o:Order)-[r:CONTAINS]->(p:Product)
+WITH o, COUNT(p) AS numProducts
+WHERE numProducts > 3
+RETURN o.id AS OrderID, numProducts;
+",4,0,false
+Average unit price of all products,,"MATCH (o:Order)-[r:CONTAINS]->(p:Product)
+RETURN AVG(r.unitPrice) AS AveragePrice;
+",5,0,false
+Total revenue per product,,"MATCH (o:Order)-[r:CONTAINS]->(p:Product)
+RETURN p.productName AS Product,
+       SUM(r.quantity * r.unitPrice * (1 - r.discount)) AS Revenue
+ORDER BY Revenue DESC
+LIMIT 10;",6,0,false
+Orders that contain a specific product,,"MATCH (o:Order)-[r:CONTAINS]->(p:Product {productName: ""Queso Cabrales""})
+RETURN o.id AS OrderID, r.quantity AS Quantity, r.unitPrice AS Price;",7,0,false
+Find all products in a specific order,,"MATCH (o:Order {id: ""10248""})-[r:CONTAINS]->(p:Product)
+RETURN 
+  o.id AS OrderID, 
+  p.id AS ProductID, 
+  p.productName AS ProductName, 
+  r.unitPrice AS UnitPrice, 
+  r.quantity AS Quantity, 
+  r.discount AS Discount;",8,0,false
+Top 5 most expensive products,,"MATCH (o:Order)-[r:CONTAINS]->(p:Product)
+RETURN p.productName AS Product, MAX(r.unitPrice) AS MaxPrice
+ORDER BY MaxPrice DESC
+LIMIT 5;",9,0,false
+"For order 10248, what products were ordered, in what quantity, at what price, and with what discount?",,"MATCH (o:Order {id: ""10248""})-[r:CONTAINS]->(p:Product)
+RETURN 
+  o.id AS OrderID, 
+  p.id AS ProductID, 
+  p.productName AS ProductName, 
+  r.unitPrice AS UnitPrice, 
+  r.quantity AS Quantity, 
+  r.discount AS Discount;",10,0,false
+Average unit price of all products,,"MATCH (o:Order)-[r:CONTAINS]->(p:Product)
+RETURN AVG(r.unitPrice) AS AveragePrice;
+",11,,false
