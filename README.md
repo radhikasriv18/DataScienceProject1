@@ -13,13 +13,13 @@ The goal: **evaluate how graph vs relational models handle the same data, docume
 
 ## Epicurious Recipes Dataset (Kaggle)
 
-### 🔗 Dataset
+### Dataset
 
 - **Source**: [Epicurious Recipes (Kaggle)](https://www.kaggle.com/hugodarwood/epirecipes)
 - Adapted for **Neo4j Aura Free (cloud free tier)**.
 - Cleaned to ~5,000 recipes and ~100 tags.
 
-### 🧹 Data Preparation
+### Data Preparation
 
 Steps applied:
 
@@ -39,7 +39,7 @@ Steps applied:
 - `tags.csv` → `tag_id, tag_name`
 - `recipe_tag.csv` → `recipe_id, tag_id`
 
-### 🗄 Schema Design
+### Schema Design
 
 **Neo4j (Graph Model)**
 
@@ -75,9 +75,9 @@ Steps applied:
 
 ---
 
-## 🏢 Northwind Dataset
+## Northwind Dataset
 
-### 🔗 Dataset
+### Dataset
 
 - **Source**: [Northwind Database Sample](https://github.com/Microsoft/sql-server-samples/tree/master/samples/databases/northwind-pubs)
 - Classic business dataset for orders, products, suppliers, and customers.
