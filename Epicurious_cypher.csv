@@ -1,44 +1,45 @@
 name,description,query,id,parentId,isFolder
-queries recipe,,,0,,true
-Top 10 highest-rated recipes,,"MATCH (r:Recipe)
-RETURN r.title, r.rating
+queries recipe,,,0,,TRUE
+Top-10 entries by rating,,"MATCH (r:Recipe)
+RETURN r.recipe_id, r.title, r.rating
 ORDER BY r.rating DESC
-LIMIT 10;
-",1,0,false
-Recipe count,,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag)
-RETURN t.tagName, count(r) AS recipe_count
-ORDER BY recipe_count DESC
-LIMIT 10;
-
-",2,0,false
-Recipes with chocolate Tag,,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag {tagName:""chocolate""})
-RETURN r.title, r.rating
-ORDER BY r.rating DESC
-LIMIT 10;",3,0,false
-Tags most used,,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag)
-RETURN t.tagName, count(r) AS recipe_count
-ORDER BY recipe_count DESC
-LIMIT 10;",4,0,false
-all tags for one recipe,,"MATCH (r:Recipe {title:""Marinated Chicken""})-[:Has_Tag]->(t:Tag)
-RETURN t.tagName;",5,0,false
-Total recipes,,MATCH (r:Recipe) RETURN count(r) AS total_recipes;,6,0,false
-find recipes with two specific tags,,"MATCH (r:Recipe)-[:Has_Tag]->(t1:Tag {tagName:""chicken""}),
-      (r)-[:Has_Tag]->(t2:Tag {tagName:""dinner""})
-RETURN r.title, r.rating
-ORDER BY r.rating DESC
-LIMIT 10;",7,0,false
-most common tag combination,,"MATCH (r:Recipe)-[:Has_Tag]->(t1:Tag),
+LIMIT 10;",1,0,FALSE
+Top-20 most common ingredients,,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag)
+RETURN t.tag_name, count(r) AS usage_count
+ORDER BY usage_count DESC
+LIMIT 20;",2,0,FALSE
+Entries with both 'chicken' and 'garlic',,"MATCH (r:Recipe)-[:Has_Tag]->(:Tag {tag_name:""chicken""}),
+      (r)-[:Has_Tag]->(:Tag {tag_name:""garlic""})
+RETURN r.recipe_id, r.title, r.rating;",3,0,FALSE
+High protein ?12g & low fat ?15g,,"MATCH (r:Recipe)
+WHERE r.protein >= 12 AND r.fat <= 15
+RETURN r.recipe_id, r.title, r.protein, r.fat
+ORDER BY r.protein DESC, r.fat ASC;",4,0,FALSE
+Best protein-per-calorie ratio,,"MATCH (r:Recipe)
+WHERE r.calories > 0
+RETURN r.recipe_id, r.title, r.protein, r.calories, (toFloat(r.protein)/r.calories) AS ratio
+ORDER BY ratio DESC
+LIMIT 20;",5,0,FALSE
+Frequent ingredient pairs (?100),,"MATCH (r:Recipe)-[:Has_Tag]->(t1:Tag),
       (r)-[:Has_Tag]->(t2:Tag)
 WHERE t1 <> t2
-RETURN t1.tagName, t2.tagName, count(*) AS times_together
-ORDER BY times_together DESC
-LIMIT 10;",8,0,false
-all recipes that share tags with a given recipe,,"MATCH (target:Recipe {title:""The Best Blts""})-[:Has_Tag]->(t:Tag)<-[:Has_Tag]-(r:Recipe)
-WHERE r <> target
-RETURN r.title, count(t) AS shared_tags
-ORDER BY shared_tags DESC
-LIMIT 10;",9,0,false
-Count how many recipes each tag is used in (global popularity),,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag)
-RETURN t.tagName, count(r) AS recipe_count
-ORDER BY recipe_count DESC
-LIMIT 20;",10,0,false
+RETURN t1.tag_name, t2.tag_name, count(r) AS pair_count
+ORDER BY pair_count DESC
+LIMIT 100;",6,0,FALSE
+Average rating per ingredient (n?30),,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag)
+RETURN t.tag_name, avg(r.rating) AS avg_rating, count(r) AS recipe_count
+HAVING count(r) >= 30
+ORDER BY avg_rating DESC;",7,0,FALSE
+Top-30 categories by count,,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag)
+RETURN t.tag_name, count(r) AS usage_count
+ORDER BY usage_count DESC
+LIMIT 30;",8,0,FALSE
+Best average rating by category (n?20),,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag)
+RETURN t.tag_name, avg(r.rating) AS avg_rating, count(r) AS recipe_count
+HAVING count(r) >= 20
+ORDER BY avg_rating DESC;",9,0,FALSE
+Ingredients most used in high-rated entries,,"MATCH (r:Recipe)-[:Has_Tag]->(t:Tag)
+WHERE r.rating >= 4.5
+RETURN t.tag_name, count(r) AS usage_count
+ORDER BY usage_count DESC
+LIMIT 30;",10,0,FALSE
